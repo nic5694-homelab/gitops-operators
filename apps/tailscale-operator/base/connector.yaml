@@ -1,0 +1,13 @@
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: homelab-ha-router
+spec:
+  replicas: 1 # until SNO is exapnded
+  tags:
+    - tag:k8s-subnet-router
+  subnetRouter:
+    advertiseRoutes:
+      - "10.0.0.0/24"
+      - "10.200.0.0/24" # cover BGP VIP from cilium
+  exitNode: true

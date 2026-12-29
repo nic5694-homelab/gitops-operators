@@ -1,8 +1,5 @@
-# OAuth credentials are provisioned out-of-band by Ansible Vault (roles/k8s_secrets)
-# into Secret `operator-oauth` in namespace `tailscale-operator` with keys
-# `client_id` and `client_secret`. Leaving `oauth` empty prevents the chart from
-# rendering `operator-oauth` so Argo CD does not conflict with or prune it, while
-# the operator Deployment automatically mounts `operator-oauth` at /oauth.
+# OAuth credentials are provisioned by Ansible Vault (roles/k8s_secrets)
+# Keeping oauth empty allows argo to not overwirte changes
 oauth: {}
 
 installCRDs: true

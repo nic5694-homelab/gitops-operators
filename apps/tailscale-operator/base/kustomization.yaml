@@ -9,3 +9,5 @@ helmCharts:
     namespace: tailscale-operator
     valuesFile: values.yaml
 
+resources:
+  - connector.yaml
