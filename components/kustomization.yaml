@@ -4,6 +4,6 @@ resources:
   - applicationsets/cilium-app.yaml
   - applicationsets/cilium-config-app.yaml
   - applicationsets/cluster-apps.yaml
-  # Uncomment when ready to migrate concordia-predictions to kubeadm
-  # - applicationsets/concordia-predictions-app.yaml
   - argocdproj/projects.yaml
+  - argocd/cmd-params-cm.yaml
+  - argocd/ingress.yaml
