@@ -1,0 +1,23 @@
+---
+- name: Restart Argo CD controllers
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    rollout restart
+    deployment/argocd-server
+    deployment/argocd-repo-server
+    deployment/argocd-dex-server
+    statefulset/argocd-application-controller
+  changed_when: true
+  listen: Restart Argo CD controllers
+
+- name: Wait for Argo CD controllers after restart
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    rollout status {{ item }} --timeout={{ argocd_restart_timeout }}
+  loop:
+    - deployment/argocd-server
+    - deployment/argocd-repo-server
+    - deployment/argocd-dex-server
+    - statefulset/argocd-application-controller
+  changed_when: false
+  listen: Restart Argo CD controllers

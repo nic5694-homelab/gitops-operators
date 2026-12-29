@@ -1,1 +1,10 @@
 **/charts/
+
+# Ansible local runtime artifacts & vault password files
+ansible/.venv/
+ansible/collections/
+__pycache__/
+*.py[cod]
+*.retry
+*.vault_pass
+.vault_pass

@@ -1,0 +1,40 @@
+---
+# group_vars/k8s_cluster/vars.yml
+ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+kubeconfig_context: kubeadm
+expected_api_host: k8s-api.lab.internal
+repo_root: "{{ playbook_dir }}/../.."
+
+single_node: true
+force_preflight: false
+
+argocd_version: v3.6.7
+
+cilium_overlay_path: "{{ repo_root }}/apps/cilium/overlays/prod"
+cilium_values_path: "{{ repo_root }}/apps/cilium/base/values.yaml"
+bootstrap_base_path: "{{ repo_root }}/bootstrap/base"
+
+# Declarative Kubernetes Secrets populated from group_vars/k8s_cluster/vault.yml
+k8s_secrets:
+  - name: argocd-github-oauth
+    namespace: argocd
+    type: Opaque
+    labels:
+      app.kubernetes.io/part-of: argocd
+    string_data:
+      clientID: "{{ vault_argocd_github_oauth_client_id }}"
+      clientSecret: "{{ vault_argocd_github_oauth_client_secret }}"
+
+  # Example future secrets (uncomment when migrating each app):
+  # - name: cloudflare-token-secret
+  #   namespace: cert-manager
+  #   type: Opaque
+  #   string_data:
+  #     api-token: "{{ vault_cloudflare_api_token }}"
+  #
+  # - name: cloudflare-tunnel-credentials
+  #   namespace: cloudflare
+  #   type: Opaque
+  #   string_data:
+  #     credentials.json: "{{ vault_cloudflare_tunnel_credentials }}"

@@ -1,0 +1,6 @@
+---
+kubeconfig_context: kubeadm
+k8s_secrets: []
+argocd_namespace: argocd
+argocd_oauth_secret_name: argocd-github-oauth
+argocd_restart_timeout: 180s

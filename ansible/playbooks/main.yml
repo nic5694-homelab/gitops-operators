@@ -1,0 +1,20 @@
+---
+- name: Bootstrap kubeadm cluster and sync Ansible Vault secrets
+  hosts: k8s_cluster
+  gather_facts: false
+
+  roles:
+    - role: cilium
+      tags:
+        - day0
+        - cilium
+
+    - role: argocd
+      tags:
+        - day0
+        - argocd
+        - bootstrap
+
+    - role: k8s_secrets
+      tags:
+        - secrets

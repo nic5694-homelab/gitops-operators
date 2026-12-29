@@ -1,0 +1,11 @@
+---
+kubeconfig_context: kubeadm
+expected_api_host: k8s-api.lab.internal
+single_node: true
+force_preflight: false
+cilium_overlay_path: "{{ playbook_dir }}/../../apps/cilium/overlays/prod"
+cilium_values_path: "{{ playbook_dir }}/../../apps/cilium/base/values.yaml"
+cilium_charts_dir: "{{ playbook_dir }}/../../apps/cilium/base/charts"
+cilium_ready_retries: 60
+cilium_ready_delay: 5
+cilium_rollout_timeout: 300s

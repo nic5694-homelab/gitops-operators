@@ -7,3 +7,4 @@ resources:
   - argocdproj/projects.yaml
   - argocd/cmd-params-cm.yaml
   - argocd/ingress.yaml
+  - argocd/rbac-cm.yaml

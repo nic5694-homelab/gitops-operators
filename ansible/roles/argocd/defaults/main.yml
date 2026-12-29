@@ -1,0 +1,7 @@
+---
+kubeconfig_context: kubeadm
+argocd_version: v3.6.7
+argocd_namespace: argocd
+bootstrap_base_path: "{{ playbook_dir }}/../../bootstrap/base"
+argocd_rollout_timeout: 300s
+argocd_restart_timeout: 180s

@@ -1,0 +1,7 @@
+---
+all:
+  children:
+    k8s_cluster:
+      hosts:
+        kubeadm_prod:
+          ansible_connection: local

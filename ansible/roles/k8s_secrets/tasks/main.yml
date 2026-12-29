@@ -1,0 +1,79 @@
+---
+- name: Validate k8s_secrets values are populated from vault.yml
+  ansible.builtin.assert:
+    that:
+      - item | string | length > 0
+      - "'REPLACE_WITH_' not in (item | string)"
+    fail_msg: >-
+      A secret in k8s_secrets is empty or still contains a REPLACE_WITH_ placeholder.
+      Ensure group_vars/k8s_cluster/vault.yml exists, is encrypted, and has real values.
+  loop: "{{ k8s_secrets | map(attribute='string_data') | map('dict2items') | flatten | map(attribute='value') | list }}"
+  no_log: true
+  when: k8s_secrets | length > 0
+
+- name: Ensure target namespaces exist for secrets
+  kubernetes.core.k8s:
+    context: "{{ kubeconfig_context }}"
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ item }}"
+  loop: "{{ k8s_secrets | map(attribute='namespace') | unique | list }}"
+  when: k8s_secrets | length > 0
+
+- name: Create or update Kubernetes Secrets from Ansible Vault
+  kubernetes.core.k8s:
+    context: "{{ kubeconfig_context }}"
+    state: present
+    apply: true
+    server_side_apply:
+      field_manager: ansible-vault-secrets
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ item.name }}"
+        namespace: "{{ item.namespace }}"
+        labels: "{{ item.labels | default({}) }}"
+      type: "{{ item.type | default('Opaque') }}"
+      stringData: "{{ item.string_data }}"
+  loop: "{{ k8s_secrets }}"
+  loop_control:
+    label: "{{ item.namespace }}/{{ item.name }}"
+  no_log: true
+  register: k8s_secrets_apply
+  when: k8s_secrets | length > 0
+
+- name: Check whether argocd-server deployment exists
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    get deployment argocd-server
+  register: k8s_secrets_argocd_check
+  changed_when: false
+  failed_when: false
+  when:
+    - k8s_secrets_apply is defined
+    - k8s_secrets_apply.results | default([]) | selectattr('changed', 'equalto', true) | selectattr('item.namespace', 'equalto', argocd_namespace) | selectattr('item.name', 'equalto', argocd_oauth_secret_name) | list | length > 0
+
+- name: Restart Argo CD Dex and server to load updated GitHub OAuth secret
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    rollout restart deployment/argocd-dex-server deployment/argocd-server
+  changed_when: true
+  when:
+    - k8s_secrets_argocd_check is not skipped
+    - k8s_secrets_argocd_check.rc == 0
+
+- name: Wait for Argo CD Dex and server rollouts after secret update
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    rollout status {{ item }} --timeout={{ argocd_restart_timeout }}
+  loop:
+    - deployment/argocd-dex-server
+    - deployment/argocd-server
+  changed_when: false
+  when:
+    - k8s_secrets_argocd_check is not skipped
+    - k8s_secrets_argocd_check.rc == 0

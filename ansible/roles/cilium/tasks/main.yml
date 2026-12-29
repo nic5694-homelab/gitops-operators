@@ -1,0 +1,110 @@
+---
+- name: Verify required CLI tools are installed
+  ansible.builtin.command: "which {{ item }}"
+  loop:
+    - kubectl
+    - helm
+  changed_when: false
+
+- name: Read server URL for kubeconfig context '{{ kubeconfig_context }}'
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }}
+    config view --minify -o jsonpath='{.clusters[0].cluster.server}'
+  register: cilium_kube_server
+  changed_when: false
+
+- name: Assert kubeconfig targets expected API host
+  ansible.builtin.assert:
+    that:
+      - expected_api_host in cilium_kube_server.stdout
+    fail_msg: >-
+      Context '{{ kubeconfig_context }}' points to '{{ cilium_kube_server.stdout }}',
+      which does not contain '{{ expected_api_host }}'. Set force_preflight=true to override.
+  when: not (force_preflight | bool)
+
+- name: Read k8sServiceHost from Cilium values.yaml
+  ansible.builtin.set_fact:
+    cilium_k8s_service_host: "{{ (lookup('ansible.builtin.file', cilium_values_path) | from_yaml).k8sServiceHost | default('') }}"
+
+- name: Check if dig is installed
+  ansible.builtin.command: which dig
+  register: cilium_dig_bin
+  changed_when: false
+  failed_when: false
+
+- name: Verify k8sServiceHost resolves in upstream DNS
+  ansible.builtin.command: "dig +short {{ cilium_k8s_service_host }}"
+  register: cilium_dns_lookup
+  changed_when: false
+  when:
+    - cilium_k8s_service_host | length > 0
+    - cilium_k8s_service_host is not regex('^([0-9]{1,3}\.){3}[0-9]{1,3}$')
+    - cilium_dig_bin.rc == 0
+
+- name: Assert upstream DNS record exists for k8sServiceHost
+  ansible.builtin.assert:
+    that:
+      - cilium_dns_lookup.stdout | trim | length > 0
+    fail_msg: >-
+      DNS lookup for '{{ cilium_k8s_service_host }}' returned no records.
+      Cilium pods do not read the node's /etc/hosts; add an upstream DNS A record
+      or set force_preflight=true to override.
+  when:
+    - not (force_preflight | bool)
+    - cilium_k8s_service_host | length > 0
+    - cilium_k8s_service_host is not regex('^([0-9]{1,3}\.){3}[0-9]{1,3}$')
+    - cilium_dig_bin.rc == 0
+
+- name: Render and apply Cilium with Server-Side Apply
+  ansible.builtin.shell: |
+    set -euo pipefail
+    kubectl kustomize --enable-helm "{{ cilium_overlay_path }}" \
+      | kubectl --context "{{ kubeconfig_context }}" apply --server-side --field-manager=argocd-controller -f -
+  args:
+    executable: /bin/bash
+  register: cilium_apply
+  changed_when: "'serverside-applied' in cilium_apply.stdout or 'configured' in cilium_apply.stdout or 'created' in cilium_apply.stdout"
+
+- name: Remove temporary Helm charts directory downloaded by Kustomize
+  ansible.builtin.file:
+    path: "{{ cilium_charts_dir }}"
+    state: absent
+
+- name: Wait for at least one Kubernetes node to become Ready
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} get nodes
+    -o jsonpath='{range .items[*]}{range .status.conditions[?(@.type=="Ready")]}{.status}{"\n"}{end}{end}'
+  register: cilium_node_ready
+  changed_when: false
+  retries: "{{ cilium_ready_retries }}"
+  delay: "{{ cilium_ready_delay }}"
+  until: "'True' in cilium_node_ready.stdout_lines"
+
+- name: Wait for Cilium DaemonSet rollout
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n kube-system
+    rollout status daemonset/cilium --timeout={{ cilium_rollout_timeout }}
+  changed_when: false
+
+- name: Wait for Cilium Operator Deployment rollout
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n kube-system
+    rollout status deployment/cilium-operator --timeout={{ cilium_rollout_timeout }}
+  changed_when: false
+
+- name: Wait for CoreDNS Deployment availability
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }} -n kube-system
+    wait --for=condition=Available deployment/coredns --timeout={{ cilium_rollout_timeout }}
+  changed_when: false
+
+- name: Remove control-plane NoSchedule taint on single-node cluster
+  ansible.builtin.command: >
+    kubectl --context {{ kubeconfig_context }}
+    taint nodes --all node-role.kubernetes.io/control-plane-
+  register: cilium_taint_result
+  changed_when: "'untainted' in cilium_taint_result.stdout"
+  failed_when:
+    - cilium_taint_result.rc != 0
+    - "'not found' not in cilium_taint_result.stderr"
+  when: single_node | bool

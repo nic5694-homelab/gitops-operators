@@ -5,5 +5,14 @@ metadata:
   namespace: argocd
 data:
   # Argo CD v3.x ships built-in resource.exclusions (including CiliumIdentity,
-  # CiliumEndpoint, and CiliumEndpointSlice), so only set kustomize.buildOptions here.
+  # CiliumEndpoint, and CiliumEndpointSlice), so only set custom keys here.
+  url: "http://argocd-new.homelab"
   kustomize.buildOptions: "--enable-helm"
+  dex.config: |
+    connectors:
+      - type: github
+        id: github
+        name: GitHub
+        config:
+          clientID: $argocd-github-oauth:clientID
+          clientSecret: $argocd-github-oauth:clientSecret

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  scopes: '[preferred_username, groups]'
+  policy.default: role:readonly
+  policy.csv: |
+    g, nic5694, role:admin
