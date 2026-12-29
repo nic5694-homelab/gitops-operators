@@ -30,6 +30,9 @@ ingressController:
   enabled: true
   loadbalancerMode: shared
   default: true
+  service:
+    annotations:
+      lbipam.cilium.io/ips: "10.200.0.1"
 
 certgen:
   annotations:

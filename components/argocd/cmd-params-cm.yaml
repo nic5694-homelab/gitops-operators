@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cmd-params-cm
+  namespace: argocd
+data:
+  # Run argocd-server without internal TLS so Cilium Ingress can route HTTP
+  # (or terminate TLS at Ingress) without an HTTP->HTTPS redirect loop.
+  server.insecure: "true"
