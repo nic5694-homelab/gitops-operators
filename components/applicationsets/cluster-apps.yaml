@@ -10,12 +10,12 @@ spec:
         # Replace `elements: []` with `- app: <name>` entries when ready to migrate an app to kubeadm.
         # (cilium and cilium-config are managed by dedicated Application manifests;
         #  metallb is retired in favor of Cilium BGP/LB-IPAM.)
-        #   - app: adguard
         #   - app: cert-manager
         #   - app: sealed-secrets
         #   - app: ingress-nginx
         #   - app: cloudflare
         elements:
+          - app: adguard
           - app: csi-driver-nfs
           - app: semaphore
           - app: tailscale-operator
