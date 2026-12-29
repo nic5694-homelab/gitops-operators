@@ -1,0 +1,46 @@
+kubeletDir: /var/lib/kubelet
+
+controller:
+  replicas: 1
+  strategyType: Recreate
+
+externalSnapshotter:
+  enabled: false
+
+storageClass:
+  create: false
+
+# OMV exports /export with fsid=0 (NFSv4 pseudo-root), so NFSv4 share paths
+# are relative to /export (e.g. /export/k8s-ssd -> /k8s-ssd, /export/k8s-hdd -> /k8s-hdd).
+storageClasses:
+  - name: omv-nfs-ssd
+    annotations:
+      storageclass.kubernetes.io/is-default-class: "true"
+    parameters:
+      server: 10.0.0.5
+      share: /k8s-ssd
+      subDir: "${pvc.metadata.namespace}-${pvc.metadata.name}"
+      mountPermissions: "0777"
+    reclaimPolicy: Delete
+    volumeBindingMode: Immediate
+    mountOptions:
+      - nfsvers=4.2
+      - noatime
+      - hard
+      - rsize=1048576
+      - wsize=1048576
+
+  - name: omv-nfs-hdd
+    parameters:
+      server: 10.0.0.5
+      share: /k8s-hdd
+      subDir: "${pvc.metadata.namespace}-${pvc.metadata.name}"
+      mountPermissions: "0777"
+    reclaimPolicy: Delete
+    volumeBindingMode: Immediate
+    mountOptions:
+      - nfsvers=4.2
+      - noatime
+      - hard
+      - rsize=1048576
+      - wsize=1048576

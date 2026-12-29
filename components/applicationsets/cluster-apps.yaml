@@ -16,6 +16,7 @@ spec:
         #   - app: ingress-nginx
         #   - app: cloudflare
         elements:
+          - app: csi-driver-nfs
           - app: semaphore
   template:
     metadata:
