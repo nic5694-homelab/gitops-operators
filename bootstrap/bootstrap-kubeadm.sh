@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-ARGOCD_VERSION="${ARGOCD_VERSION:-v2.14.20}"
+ARGOCD_VERSION="${ARGOCD_VERSION:-v3.6.7}"
 EXPECTED_API_HOST="k8s-api.lab.internal"
 
 SINGLE_NODE=false

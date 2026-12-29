@@ -4,11 +4,6 @@ metadata:
   name: argocd-cm
   namespace: argocd
 data:
+  # Argo CD v3.x ships built-in resource.exclusions (including CiliumIdentity,
+  # CiliumEndpoint, and CiliumEndpointSlice), so only set kustomize.buildOptions here.
   kustomize.buildOptions: "--enable-helm"
-  resource.exclusions: |
-    - apiGroups:
-        - cilium.io
-      kinds:
-        - CiliumIdentity
-      clusters:
-        - "*"
