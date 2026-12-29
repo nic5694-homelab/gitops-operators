@@ -12,8 +12,54 @@ spec:
               revision: HEAD
               directories:
                 - path: apps/*
-                # Managed by its own Application manifest (with Image Updater annotations)
+
+                # Permanent exclusions (managed separately or retired)
+                - path: apps/cilium
+                  exclude: true
+                - path: apps/cilium-config
+                  exclude: true
                 - path: apps/concordia-predictions
+                  exclude: true
+                - path: apps/metallb
+                  exclude: true
+
+                # Staged migration exclusions (remove one by one as each app moves to kubeadm)
+                - path: apps/sealed-secrets
+                  exclude: true
+                - path: apps/cert-manager
+                  exclude: true
+                - path: apps/ingress-nginx
+                  exclude: true
+                - path: apps/adguard
+                  exclude: true
+                - path: apps/arc-systems
+                  exclude: true
+                - path: apps/cloudflare
+                  exclude: true
+                # Still present in Git HEAD while its local deletion is unstaged
+                - path: apps/gha-runner-controller
+                  exclude: true
+                - path: apps/hermes
+                  exclude: true
+                - path: apps/ids
+                  exclude: true
+                - path: apps/ids-dev
+                  exclude: true
+                - path: apps/kata-container
+                  exclude: true
+                - path: apps/minio
+                  exclude: true
+                - path: apps/netbird
+                  exclude: true
+                - path: apps/nvidia-device-plugin
+                  exclude: true
+                - path: apps/ollama
+                  exclude: true
+                - path: apps/open-web-ui
+                  exclude: true
+                - path: apps/uptime-kuma
+                  exclude: true
+                - path: apps/vcluster-platform
                   exclude: true
           - list:
               elements:

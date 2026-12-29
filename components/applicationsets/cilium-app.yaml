@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cilium-prod
+  namespace: argocd
+spec:
+  project: apps-project
+  source:
+    repoURL: https://github.com/nic5694-homelab/gitops-operators.git
+    targetRevision: HEAD
+    path: apps/cilium/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      # Critical: never auto-prune the CNI
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

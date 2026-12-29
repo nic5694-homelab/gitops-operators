@@ -1,0 +1,34 @@
+kubeProxyReplacement: true
+k8sServiceHost: "k8s-api.lab.internal"
+k8sServicePort: 6443
+
+ipam:
+  mode: kubernetes
+
+bgpControlPlane:
+  enabled: true
+
+# Allow secondary CNI configs (e.g., Multus for VM networks) to coexist
+cni:
+  exclusive: false
+
+# Automatically reload pods when GitOps updates cilium-config
+rollOutCiliumPods: true
+operator:
+  replicas: 2
+  rollOutPods: true
+
+# Argo CD safe: cronJob avoids random TLS cert regeneration drift on every render
+hubble:
+  enabled: true
+  tls:
+    auto:
+      enabled: true
+      method: cronJob
+
+certgen:
+  annotations:
+    job:
+      argocd.argoproj.io/hook: PostSync
+      argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    cronJob: {}
