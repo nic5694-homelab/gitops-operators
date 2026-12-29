@@ -18,6 +18,7 @@ spec:
         elements:
           - app: csi-driver-nfs
           - app: semaphore
+          - app: tailscale-operator
   template:
     metadata:
       name: '{{app}}-prod'
