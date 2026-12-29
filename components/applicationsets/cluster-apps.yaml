@@ -15,7 +15,8 @@ spec:
         #   - app: sealed-secrets
         #   - app: ingress-nginx
         #   - app: cloudflare
-        elements: []
+        elements:
+          - app: semaphore
   template:
     metadata:
       name: '{{app}}-prod'

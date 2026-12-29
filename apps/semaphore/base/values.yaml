@@ -1,0 +1,8 @@
+ingress:
+  enabled: true
+
+  hosts:
+    - host: semaphore.homelab
+      paths:
+        - path: /
+          pathType: Prefix
