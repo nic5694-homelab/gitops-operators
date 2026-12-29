@@ -6,7 +6,7 @@ metadata:
 spec:
   ingressClassName: cilium
   rules:
-    - host: argocd.homelab
+    - host: argocd-new.homelab
       http:
         paths:
           - path: /
