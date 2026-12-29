@@ -26,6 +26,11 @@ hubble:
       enabled: true
       method: cronJob
 
+ingressController:
+  enabled: true
+  loadbalancerMode: shared
+  default: true
+
 certgen:
   annotations:
     job:

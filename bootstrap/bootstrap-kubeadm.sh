@@ -17,8 +17,9 @@ Day-0 bootstrap for the kubeadm cluster:
   1. Render and apply Cilium via Kustomize + Helm (Server-Side Apply)
   2. Wait for a Ready node and Cilium/CoreDNS rollouts
   3. Optionally untaint the control-plane node (--single-node)
-  4. Install Argo CD (${ARGOCD_VERSION}) with Server-Side Apply
-  5. Apply bootstrap/base with Server-Side Apply
+  4. Label node melany with role master (node-role.kubernetes.io/master)
+  5. Install Argo CD (${ARGOCD_VERSION}) with Server-Side Apply
+  6. Apply bootstrap/base with Server-Side Apply
 
 Options:
   --single-node   Remove node-role.kubernetes.io/control-plane:NoSchedule taint
@@ -104,7 +105,10 @@ done
 echo "==> Waiting for Cilium and CoreDNS rollouts in kube-system"
 kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
 kubectl -n kube-system rollout status deployment/cilium-operator --timeout=300s
-kubectl -n kube-system rollout status deployment/coredns --timeout=300s
+# Use condition=Available instead of rollout status: CoreDNS is created by kubeadm init
+# and retains Progressing=False (ProgressDeadlineExceeded) if the cluster waited >10m for CNI,
+# even after all CoreDNS pods become Running and Ready.
+kubectl -n kube-system wait --for=condition=Available deployment/coredns --timeout=300s
 
 if [[ "${SINGLE_NODE}" == "true" ]]; then
   echo "==> Step 3: Removing control-plane NoSchedule taint (--single-node)"
@@ -113,7 +117,10 @@ else
   echo "==> Step 3: Skipping control-plane untaint (pass --single-node to enable)"
 fi
 
-echo "==> Step 4: Installing Argo CD ${ARGOCD_VERSION} into namespace argocd"
+echo "==> Step 4: Labeling node melany with node-role.kubernetes.io/master"
+kubectl label node melany node-role.kubernetes.io/master="" --overwrite
+
+echo "==> Step 5: Installing Argo CD ${ARGOCD_VERSION} into namespace argocd"
 kubectl create namespace argocd --dry-run=client -o yaml \
   | kubectl apply --server-side -f -
 kubectl apply --server-side -n argocd \
@@ -123,7 +130,7 @@ echo "==> Waiting for Argo CD server and repo-server rollouts"
 kubectl -n argocd rollout status deployment/argocd-server --timeout=300s
 kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
 
-echo "==> Step 5: Applying bootstrap/base with Server-Side Apply"
+echo "==> Step 6: Applying bootstrap/base with Server-Side Apply"
 kubectl apply --server-side --field-manager=gitops-bootstrap -k "${REPO_ROOT}/bootstrap/base"
 
 echo "==> Restarting Argo CD repo-server and application-controller to reload argocd-cm"

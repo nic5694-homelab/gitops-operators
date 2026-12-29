@@ -5,78 +5,29 @@ metadata:
   namespace: argocd
 spec:
   generators:
-    - matrix:
-        generators:
-          - git:
-              repoURL: https://github.com/nic5694-homelab/gitops-operators.git
-              revision: HEAD
-              directories:
-                - path: apps/*
-
-                # Permanent exclusions (managed separately or retired)
-                - path: apps/cilium
-                  exclude: true
-                - path: apps/cilium-config
-                  exclude: true
-                - path: apps/concordia-predictions
-                  exclude: true
-                - path: apps/metallb
-                  exclude: true
-
-                # Staged migration exclusions (remove one by one as each app moves to kubeadm)
-                - path: apps/sealed-secrets
-                  exclude: true
-                - path: apps/cert-manager
-                  exclude: true
-                - path: apps/ingress-nginx
-                  exclude: true
-                - path: apps/adguard
-                  exclude: true
-                - path: apps/arc-systems
-                  exclude: true
-                - path: apps/cloudflare
-                  exclude: true
-                # Still present in Git HEAD while its local deletion is unstaged
-                - path: apps/gha-runner-controller
-                  exclude: true
-                - path: apps/hermes
-                  exclude: true
-                - path: apps/ids
-                  exclude: true
-                - path: apps/ids-dev
-                  exclude: true
-                - path: apps/kata-container
-                  exclude: true
-                - path: apps/minio
-                  exclude: true
-                - path: apps/netbird
-                  exclude: true
-                - path: apps/nvidia-device-plugin
-                  exclude: true
-                - path: apps/ollama
-                  exclude: true
-                - path: apps/open-web-ui
-                  exclude: true
-                - path: apps/uptime-kuma
-                  exclude: true
-                - path: apps/vcluster-platform
-                  exclude: true
-          - list:
-              elements:
-                - env: prod
-                  cluster: https://kubernetes.default.svc
+    - list:
+        # Opt-in allowlist: only apps listed here are deployed to prod.
+        # Replace `elements: []` with `- app: <name>` entries when ready to migrate an app to kubeadm.
+        # (cilium and cilium-config are managed by dedicated Application manifests;
+        #  metallb is retired in favor of Cilium BGP/LB-IPAM.)
+        #   - app: adguard
+        #   - app: cert-manager
+        #   - app: sealed-secrets
+        #   - app: ingress-nginx
+        #   - app: cloudflare
+        elements: []
   template:
     metadata:
-      name: '{{path.basename}}-{{env}}'
+      name: '{{app}}-prod'
     spec:
       project: apps-project
       source:
         repoURL: https://github.com/nic5694-homelab/gitops-operators.git
         targetRevision: HEAD
-        path: '{{path}}/overlays/{{env}}'
+        path: 'apps/{{app}}/overlays/prod'
       destination:
-        server: '{{cluster}}'
-        namespace: '{{path.basename}}'
+        server: https://kubernetes.default.svc
+        namespace: '{{app}}'
       syncPolicy:
         automated:
           prune: true
