@@ -12,4 +12,4 @@ spec:
           - LoadBalancerIP
       selector:
         matchExpressions:
-          - { key: expose, operator: In, values: [ "true" ] }
+          - { key: bgp, operator: In, values: [ "true" ] }
