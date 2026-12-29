@@ -6,3 +6,6 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
+
+admin:
+  create: true
