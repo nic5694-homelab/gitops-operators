@@ -7,5 +7,12 @@ ingress:
         - path: /
           pathType: Prefix
 
+general:
+  useRemoteRunner: true
+
+runner:
+  existingSecret: semaphore-runner-registration
+  tokenKey: token
+
 admin:
   create: true
