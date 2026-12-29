@@ -26,15 +26,20 @@ k8s_secrets:
       clientID: "{{ vault_argocd_github_oauth_client_id }}"
       clientSecret: "{{ vault_argocd_github_oauth_client_secret }}"
 
-  # Example future secrets (uncomment when migrating each app):
+  - name: operator-oauth
+    namespace: tailscale-operator
+    type: Opaque
+    labels:
+      app.kubernetes.io/part-of: tailscale-operator
+    string_data:
+      client_id: "{{ vault_tailscale_oauth_client_id }}"
+      client_secret: "{{ vault_tailscale_oauth_client_secret }}"
+
+
+  # Example 
   # - name: cloudflare-token-secret
   #   namespace: cert-manager
   #   type: Opaque
   #   string_data:
   #     api-token: "{{ vault_cloudflare_api_token }}"
-  #
-  # - name: cloudflare-tunnel-credentials
-  #   namespace: cloudflare
-  #   type: Opaque
-  #   string_data:
-  #     credentials.json: "{{ vault_cloudflare_tunnel_credentials }}"
+

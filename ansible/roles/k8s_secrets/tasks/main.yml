@@ -13,7 +13,7 @@
 
 - name: Ensure target namespaces exist for secrets
   kubernetes.core.k8s:
-    context: "{{ kubeconfig_context }}"
+    context: "{{ kubeconfig_context | default(omit, true) }}"
     state: present
     definition:
       apiVersion: v1
@@ -25,7 +25,7 @@
 
 - name: Create or update Kubernetes Secrets from Ansible Vault
   kubernetes.core.k8s:
-    context: "{{ kubeconfig_context }}"
+    context: "{{ kubeconfig_context | default(omit, true) }}"
     state: present
     apply: true
     server_side_apply:
@@ -48,7 +48,7 @@
 
 - name: Check whether argocd-server deployment exists
   ansible.builtin.command: >
-    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    kubectl {{ ('--context ' ~ kubeconfig_context) if (kubeconfig_context | default('') | length > 0) else '' }} -n {{ argocd_namespace }}
     get deployment argocd-server
   register: k8s_secrets_argocd_check
   changed_when: false
@@ -57,9 +57,10 @@
     - k8s_secrets_apply is defined
     - k8s_secrets_apply.results | default([]) | selectattr('changed', 'equalto', true) | selectattr('item.namespace', 'equalto', argocd_namespace) | selectattr('item.name', 'equalto', argocd_oauth_secret_name) | list | length > 0
 
+# argo oauth config 
 - name: Restart Argo CD Dex and server to load updated GitHub OAuth secret
   ansible.builtin.command: >
-    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    kubectl {{ ('--context ' ~ kubeconfig_context) if (kubeconfig_context | default('') | length > 0) else '' }} -n {{ argocd_namespace }}
     rollout restart deployment/argocd-dex-server deployment/argocd-server
   changed_when: true
   when:
@@ -68,7 +69,7 @@
 
 - name: Wait for Argo CD Dex and server rollouts after secret update
   ansible.builtin.command: >
-    kubectl --context {{ kubeconfig_context }} -n {{ argocd_namespace }}
+    kubectl {{ ('--context ' ~ kubeconfig_context) if (kubeconfig_context | default('') | length > 0) else '' }} -n {{ argocd_namespace }}
     rollout status {{ item }} --timeout={{ argocd_restart_timeout }}
   loop:
     - deployment/argocd-dex-server

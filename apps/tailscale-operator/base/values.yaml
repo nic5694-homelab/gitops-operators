@@ -1,0 +1,26 @@
+# OAuth credentials are provisioned out-of-band by Ansible Vault (roles/k8s_secrets)
+# into Secret `operator-oauth` in namespace `tailscale-operator` with keys
+# `client_id` and `client_secret`. Leaving `oauth` empty prevents the chart from
+# rendering `operator-oauth` so Argo CD does not conflict with or prune it, while
+# the operator Deployment automatically mounts `operator-oauth` at /oauth.
+oauth: {}
+
+installCRDs: true
+
+operatorConfig:
+  hostname: "tailscale-operator"
+  defaultTags:
+    - "tag:k8s-operator"
+  logging: "info"
+
+proxyConfig:
+  defaultTags: "tag:k8s"
+  firewallMode: auto
+
+ingressClass:
+  name: "tailscale"
+  enabled: true
+
+apiServerProxyConfig:
+  mode: "false"
+  allowImpersonation: "false"
