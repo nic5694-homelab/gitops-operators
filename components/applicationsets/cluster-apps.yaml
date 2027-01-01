@@ -19,6 +19,7 @@ spec:
           - app: csi-driver-nfs
           - app: semaphore
           - app: tailscale-operator
+          - app: nvidia-device-plugin
   template:
     metadata:
       name: '{{app}}-prod'
