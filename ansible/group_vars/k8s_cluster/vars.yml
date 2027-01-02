@@ -26,6 +26,18 @@ k8s_secrets:
       clientID: "{{ vault_argocd_github_oauth_client_id }}"
       clientSecret: "{{ vault_argocd_github_oauth_client_secret }}"
 
+  - name: repo-creds-nic5694-homelab
+    namespace: argocd
+    type: Opaque
+    labels:
+      argocd.argoproj.io/secret-type: repo-creds
+    string_data:
+      type: git
+      url: "https://github.com/nic5694-homelab"
+      githubAppID: "{{ vault_argocd_github_app_id }}"
+      githubAppInstallationID: "{{ vault_argocd_github_app_installation_id }}"
+      githubAppPrivateKey: "{{ vault_argocd_github_app_private_key }}"
+
   - name: operator-oauth
     namespace: tailscale-operator
     type: Opaque

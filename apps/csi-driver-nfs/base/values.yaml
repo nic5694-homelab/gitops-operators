@@ -46,3 +46,19 @@ storageClasses:
       - nconnect=8
       - rsize=1048576
       - wsize=1048576
+
+  - name: omv-nfs-ssd-retain
+    parameters:
+      server: 10.0.0.5
+      share: /k8s-ssd
+      subDir: "${pvc.metadata.namespace}-${pvc.metadata.name}"
+      onDelete: "retain"
+      mountPermissions: "0775"
+      uid: "1000"
+      gid: "1000"
+    reclaimPolicy: Retain
+    volumeBindingMode: Immediate
+    mountOptions:
+      - nfsvers=4.2
+      - hard
+      - noatime

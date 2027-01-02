@@ -4,6 +4,7 @@ resources:
   - applicationsets/cilium-app.yaml
   - applicationsets/cilium-config-app.yaml
   - applicationsets/cluster-apps.yaml
+  - applicationsets/private-apps.yaml
   - argocdproj/projects.yaml
   - argocd/cmd-params-cm.yaml
   - argocd/ingress.yaml

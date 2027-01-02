@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: private-apps
+  namespace: argocd
+spec:
+  project: apps-project
+  source:
+    repoURL: https://github.com/nic5694-homelab/gitops-private.git
+    targetRevision: HEAD
+    path: components
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
