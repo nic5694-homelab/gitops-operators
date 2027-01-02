@@ -6,20 +6,13 @@ metadata:
 spec:
   generators:
     - list:
-        # Opt-in allowlist: only apps listed here are deployed to prod.
-        # Replace `elements: []` with `- app: <name>` entries when ready to migrate an app to kubeadm.
-        # (cilium and cilium-config are managed by dedicated Application manifests;
-        #  metallb is retired in favor of Cilium BGP/LB-IPAM.)
-        #   - app: cert-manager
-        #   - app: sealed-secrets
-        #   - app: ingress-nginx
-        #   - app: cloudflare
+    # Opt in list for operators moving to new cluster
         elements:
           - app: adguard
           - app: csi-driver-nfs
           - app: semaphore
           - app: tailscale-operator
-          - app: nvidia-device-plugin
+          - app: nvidia-operator
   template:
     metadata:
       name: '{{app}}-prod'

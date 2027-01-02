@@ -1,0 +1,29 @@
+operator:
+  upgradeCRD: false
+
+driver:
+  enabled: true
+
+toolkit:
+  enabled: true
+
+daemonsets:
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+
+# Disable datacenter-only features 
+migManager:
+  enabled: false
+ccManager:
+  enabled: false
+
+dcgmExporter:
+  enabled: true
+  serviceMonitor:
+    # Set to true once prometheus and nmonitoring is configured
+    enabled: false
