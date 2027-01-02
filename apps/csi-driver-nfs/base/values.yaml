@@ -62,3 +62,6 @@ storageClasses:
       - nfsvers=4.2
       - hard
       - noatime
+      - nconnect=8
+      - rsize=1048576
+      - wsize=1048576
